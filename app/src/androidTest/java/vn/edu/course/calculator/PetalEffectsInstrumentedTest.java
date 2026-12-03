@@ -9,6 +9,9 @@ import android.graphics.Canvas;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.view.MotionEvent;
+import android.view.KeyEvent;
+import android.view.InputDevice;
+import android.view.KeyCharacterMap;
 import android.view.View;
 import android.widget.TextView;
 
@@ -167,8 +170,70 @@ public class PetalEffectsInstrumentedTest {
         assertText(R.id.expressionText, "1");
     }
 
+    @Test public void hardwareKeyboardSupportsDigitsOperatorsDeleteAndEquals() {
+        sendKey(KeyEvent.KEYCODE_8);
+        sendKey(KeyEvent.KEYCODE_NUMPAD_MULTIPLY);
+        sendKey(KeyEvent.KEYCODE_7);
+        sendKey(KeyEvent.KEYCODE_ENTER);
+        assertText(R.id.expressionText, "8×7");
+        assertText(R.id.resultText, "56");
+
+        sendKey(KeyEvent.KEYCODE_ESCAPE);
+        sendKey(KeyEvent.KEYCODE_1);
+        sendKey(KeyEvent.KEYCODE_2);
+        sendKey(KeyEvent.KEYCODE_DEL);
+        assertText(R.id.expressionText, "1");
+        sendKey(KeyEvent.KEYCODE_EQUALS);
+        assertText(R.id.resultText, "1");
+    }
+
+    @Test public void calculatorHandlesDeleteNegativeErrorsLongValuesAndRepeatedEquals() {
+        click(R.id.button1);
+        click(R.id.button2);
+        click(R.id.buttonDelete);
+        assertText(R.id.expressionText, "1");
+        click(R.id.buttonClear);
+
+        click(R.id.buttonSubtract);
+        click(R.id.button3);
+        click(R.id.buttonEquals);
+        assertText(R.id.resultText, "-3");
+        click(R.id.buttonEquals);
+        assertText(R.id.resultText, "-3");
+
+        click(R.id.buttonClear);
+        click(R.id.button1);
+        click(R.id.buttonDivide);
+        click(R.id.button0);
+        click(R.id.buttonEquals);
+        assertText(R.id.resultText, activity.getString(R.string.error_divide_zero));
+
+        click(R.id.buttonClear);
+        for (int digit : new int[]{1, 2, 3, 4, 5, 6, 7, 8, 9, 0,
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 0}) {
+            int id = activity.getResources().getIdentifier("button" + digit, "id", activity.getPackageName());
+            click(id);
+        }
+        click(R.id.buttonEquals);
+        assertText(R.id.resultText, "12345678901234567890");
+        instrumentation.runOnMainSync(() -> {
+            TextView result = activity.findViewById(R.id.resultText);
+            assertEquals(1, result.getLineCount());
+            assertTrue(result.getWidth() > 0);
+        });
+    }
+
     private void click(int id) {
         instrumentation.runOnMainSync(() -> assertTrue(activity.findViewById(id).performClick()));
+    }
+
+    private void sendKey(int keyCode) {
+        instrumentation.runOnMainSync(() -> {
+            long now = SystemClock.uptimeMillis();
+            KeyEvent event = new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0,
+                    0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
+            assertTrue(activity.dispatchKeyEvent(event));
+        });
     }
 
     private void touch(int id, int action) {

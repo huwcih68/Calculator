@@ -1,10 +1,26 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.Calculator" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:fontFamily">@font/times_new_roman</item>
-        <item name="fontFamily">@font/times_new_roman</item>
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="android:fontFamily">sans</item>
+        <item name="fontFamily">sans</item>
+        <item name="colorPrimary">@color/calc_primary</item>
+        <item name="colorOnPrimary">@color/calc_on_primary</item>
+        <item name="colorPrimaryContainer">@color/calc_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/calc_on_primary_container</item>
+        <item name="colorSecondary">@color/calc_primary</item>
+        <item name="colorSecondaryContainer">@color/calc_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/calc_on_primary_container</item>
+        <item name="colorSurface">@color/calc_surface</item>
+        <item name="colorOnSurface">@color/calc_on_surface</item>
+        <item name="colorSurfaceVariant">@color/calc_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/calc_on_surface_variant</item>
+        <item name="colorError">@color/calc_error</item>
+        <item name="colorOnError">@color/calc_on_error</item>
+        <item name="android:colorAccent">@color/calc_primary</item>
+        <item name="android:windowBackground">@color/calc_background</item>
+        <item name="android:statusBarColor">@color/calc_background</item>
+        <item name="android:navigationBarColor">@color/calc_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
     </style>
 
     <style name="Theme.Calculator" parent="Base.Theme.Calculator" />

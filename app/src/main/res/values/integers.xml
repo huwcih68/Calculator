@@ -1,0 +1,12 @@
+<resources>
+    <integer name="motion_key_press_ms">90</integer>
+    <integer name="motion_key_release_ms">140</integer>
+    <integer name="motion_key_cancel_ms">100</integer>
+    <integer name="motion_expression_settle_ms">220</integer>
+    <integer name="motion_result_reveal_ms">240</integer>
+    <integer name="motion_history_fade_ms">80</integer>
+    <integer name="motion_history_fade_back_ms">120</integer>
+    <integer name="motion_history_sheet_ms">320</integer>
+    <integer name="motion_history_footer_ms">180</integer>
+    <integer name="motion_history_selection_ms">210</integer>
+</resources>

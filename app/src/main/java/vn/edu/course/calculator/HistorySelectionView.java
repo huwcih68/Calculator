@@ -36,7 +36,8 @@ final class HistorySelectionView extends View {
         ringPaint.setStrokeWidth(dp(1.5f));
         ringPaint.setColor(MaterialColors.getColor(context,
                 com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY));
-        fillPaint.setColor(0xFFAD8EF8);
+        fillPaint.setColor(MaterialColors.getColor(context,
+                androidx.appcompat.R.attr.colorPrimary, Color.MAGENTA));
         tickPaint.setStyle(Paint.Style.STROKE);
         tickPaint.setStrokeWidth(dp(2));
         tickPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -74,7 +75,7 @@ final class HistorySelectionView extends View {
         float target = value ? 1f : 0f;
         ValueAnimator motion = ValueAnimator.ofFloat(0f, 1f);
         animator = motion;
-        motion.setDuration(380);
+        motion.setDuration(getResources().getInteger(R.integer.motion_history_selection_ms));
         motion.setInterpolator(new LinearInterpolator());
         motion.addUpdateListener(animation -> {
             float time = (float) animation.getAnimatedValue();

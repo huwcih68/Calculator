@@ -1,7 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="calc_function_background">#AAAAAA</color>
-    <color name="history_divider">#D0D0D0</color>
+
+    <!-- Calculator palette: light surfaces, quiet key wells, one violet action color. -->
+    <color name="calc_background">#F5F4F8</color>
+    <color name="calc_surface">#FFFFFF</color>
+    <color name="calc_surface_variant">#ECEAF1</color>
+    <color name="calc_on_surface">#1C1A22</color>
+    <color name="calc_on_surface_variant">#6E6A78</color>
+    <color name="calc_primary">#6941C6</color>
+    <color name="calc_on_primary">#FFFFFF</color>
+    <color name="calc_primary_container">#EEE7FF</color>
+    <color name="calc_on_primary_container">#43257F</color>
+    <color name="calc_function_background">#E7E4EC</color>
+    <color name="calc_function_text">#514B5C</color>
+    <color name="calc_error">#B42332</color>
+    <color name="calc_on_error">#FFFFFF</color>
+    <color name="history_divider">#E9E7ED</color>
 </resources>

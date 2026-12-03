@@ -1,3 +1,17 @@
 <resources>
-    <color name="history_divider">#3D3D3D</color>
+    <!-- Night palette keeps the display calm and gives key families enough contrast. -->
+    <color name="calc_background">#121116</color>
+    <color name="calc_surface">#19181F</color>
+    <color name="calc_surface_variant">#24222B</color>
+    <color name="calc_on_surface">#F3F0F8</color>
+    <color name="calc_on_surface_variant">#B7B1C2</color>
+    <color name="calc_primary">#C5A9FF</color>
+    <color name="calc_on_primary">#28154D</color>
+    <color name="calc_primary_container">#382A4E</color>
+    <color name="calc_on_primary_container">#E7DBFF</color>
+    <color name="calc_function_background">#302D37</color>
+    <color name="calc_function_text">#E0DAE9</color>
+    <color name="calc_error">#FFB4AB</color>
+    <color name="calc_on_error">#690005</color>
+    <color name="history_divider">#34313C</color>
 </resources>

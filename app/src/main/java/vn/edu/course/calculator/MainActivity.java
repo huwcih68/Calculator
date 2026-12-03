@@ -6,12 +6,14 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.view.KeyEvent;
 import android.view.animation.DecelerateInterpolator;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import android.widget.Toast;
@@ -30,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
     private int errorResId;
 
     private HistorySheet historySheet;
-    private PetalEffects petalEffects;
+    private KeyFeedback keyFeedback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,7 +42,14 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         setSupportActionBar(binding.toolbar);
-        petalEffects = new PetalEffects(binding.getRoot());
+        keyFeedback = new KeyFeedback(binding.getRoot());
+        boolean darkTheme = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(
+                getWindow(), getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(!darkTheme);
+        insetsController.setAppearanceLightNavigationBars(!darkTheme);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -61,9 +70,13 @@ public class MainActivity extends AppCompatActivity {
                             binding.expressionText.getGravity(),
                             v.getLayoutDirection()
                     ) & android.view.Gravity.HORIZONTAL_GRAVITY_MASK;
+                    int absoluteRight = android.view.Gravity.getAbsoluteGravity(
+                            android.view.Gravity.END,
+                            android.view.View.LAYOUT_DIRECTION_LTR
+                    ) & android.view.Gravity.HORIZONTAL_GRAVITY_MASK;
 
                     v.setPivotX(
-                            horizontalGravity == android.view.Gravity.RIGHT
+                            horizontalGravity == absoluteRight
                                     ? v.getWidth()
                                     : 0f
                     );
@@ -83,29 +96,21 @@ public class MainActivity extends AppCompatActivity {
 
     private void bindKeys() {
         binding.buttonHistory.setOnClickListener(v -> {
-            v.setEnabled(false); // Tránh bấm liên tục.
-
-            v.animate()
-                    .alpha(0.4f)
-                    .setDuration(200)
-                    .withEndAction(() -> {
-                        v.animate()
-                                .alpha(1f)
-                                .setDuration(200)
-                                .withEndAction(() -> {
-                                    v.setEnabled(true);
-                                    showHistory();
-                                })
-                                .start();
-                    })
-                    .start();
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                v.animate()
+                        .alpha(0.78f).setDuration(getResources().getInteger(R.integer.motion_history_fade_ms))
+                        .withEndAction(() -> v.animate().alpha(1f).setDuration(
+                                getResources().getInteger(R.integer.motion_history_fade_back_ms)).start())
+                        .start();
+            }
+            showHistory();
         });
         // Các phím số và phép toán cùng có hành vi nối ký tự.
         for (int i = 0; i < binding.keypad.getChildCount(); i++) {
             View child = binding.keypad.getChildAt(i);
             if (child instanceof Button) {
                 Button key = (Button) child;
-                petalEffects.bind(key, () -> {
+                    keyFeedback.bind(key, () -> {
                     int id = key.getId();
                     if (id == R.id.buttonClear) clear();
                     else if (id == R.id.buttonDelete) deleteLast();
@@ -174,6 +179,64 @@ public class MainActivity extends AppCompatActivity {
         render(true);
     }
 
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            int keyCode = event.getKeyCode();
+            if (keyCode == KeyEvent.KEYCODE_DEL || keyCode == KeyEvent.KEYCODE_FORWARD_DEL) {
+                deleteLast();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                clear();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                    || keyCode == KeyEvent.KEYCODE_EQUALS) {
+                calculate();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_NUMPAD_ADD) {
+                append("+");
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_NUMPAD_SUBTRACT) {
+                append("−");
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_NUMPAD_MULTIPLY) {
+                append("×");
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_NUMPAD_DIVIDE) {
+                append("÷");
+                return true;
+            }
+            int codePoint = event.getUnicodeChar();
+            if (codePoint >= '0' && codePoint <= '9') {
+                append(Character.toString((char) codePoint));
+                return true;
+            }
+            if (codePoint == '.' || codePoint == ',') {
+                append(".");
+                return true;
+            }
+            if (codePoint == '+' || codePoint == '-') {
+                append(codePoint == '+' ? "+" : "−");
+                return true;
+            }
+            if (codePoint == '*' || codePoint == 'x' || codePoint == 'X') {
+                append("×");
+                return true;
+            }
+            if (codePoint == '/') {
+                append("÷");
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
     private void deleteLast() {
         if (!expression.isEmpty()) {
             expression = expression.substring(0, expression.length() - 1);
@@ -185,7 +248,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void clear() {
-        petalEffects.dissolve(binding.expressionText);
         expression = "";
         result = "";
         errorResId = 0;
@@ -214,14 +276,14 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onStop() {
-        petalEffects.stop();
+        keyFeedback.stop();
         render();
         super.onStop();
     }
 
     @Override
     protected void onDestroy() {
-        petalEffects.dispose();
+        keyFeedback.dispose();
         binding.buttonHistory.animate().cancel();
         binding.expressionText.animate().cancel();
         binding.resultText.animate().cancel();
@@ -238,16 +300,20 @@ public class MainActivity extends AppCompatActivity {
         binding.expressionText.animate().cancel();
         binding.resultText.animate().cancel();
         binding.resultText.setTranslationY(0f);
+        binding.resultText.setScaleX(1f);
+        binding.resultText.setScaleY(1f);
 
         binding.expressionText.setText(expression);
         binding.resultText.setText(errorResId == 0
                 ? result : getString(errorResId));
+        binding.resultText.setTextColor(getColor(errorResId == 0
+                ? R.color.calc_primary : R.color.calc_error));
         binding.resultText.setLongClickable(evaluated && errorResId == 0 && !result.isEmpty());
 
         float expressionScale = evaluated ? 0.85f : 1f;
         float expressionAlpha = evaluated ? 0.6f : 1f;
 
-        if (animateResult && evaluated && petalEffects.motionEnabled()) {
+        if (animateResult && evaluated && keyFeedback.motionEnabled()) {
             // Bắt đầu từ trạng thái phép tính đang được nhập.
             binding.expressionText.setScaleX(1f);
             binding.expressionText.setScaleY(1f);
@@ -258,17 +324,21 @@ public class MainActivity extends AppCompatActivity {
                     .scaleX(expressionScale)
                     .scaleY(expressionScale)
                     .alpha(expressionAlpha)
-                    .setDuration(300)
+                    .setDuration(getResources().getInteger(R.integer.motion_expression_settle_ms))
                     .setInterpolator(new DecelerateInterpolator())
                     .start();
 
             // Kết quả hiện rõ dần.
             binding.resultText.setAlpha(0f);
-            binding.resultText.setTranslationY(10f * getResources().getDisplayMetrics().density);
+            binding.resultText.setScaleX(0.96f);
+            binding.resultText.setScaleY(0.96f);
+            binding.resultText.setTranslationY(getResources().getDimension(R.dimen.motion_result_offset));
             binding.resultText.animate()
                     .alpha(1f)
                     .translationY(0f)
-                    .setDuration(320)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(getResources().getInteger(R.integer.motion_result_reveal_ms))
                     .setInterpolator(new DecelerateInterpolator())
                     .start();
         } else {
@@ -277,6 +347,8 @@ public class MainActivity extends AppCompatActivity {
             binding.expressionText.setScaleY(expressionScale);
             binding.expressionText.setAlpha(expressionAlpha);
             binding.resultText.setAlpha(1f);
+            binding.resultText.setScaleX(1f);
+            binding.resultText.setScaleY(1f);
         }
     }
 

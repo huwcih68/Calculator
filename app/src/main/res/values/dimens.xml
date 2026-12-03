@@ -1,7 +1,11 @@
 <resources>
-    <dimen name="display_margin">16dp</dimen>
-    <dimen name="expression_text_size">36sp</dimen>
-    <dimen name="result_text_size">48sp</dimen>
-    <dimen name="calc_button_margin">4dp</dimen>
-    <dimen name="calc_button_text_size">38sp</dimen>
+    <dimen name="display_margin">20dp</dimen>
+    <dimen name="calc_key_radius">18dp</dimen>
+    <dimen name="calc_sheet_radius">20dp</dimen>
+    <dimen name="motion_result_offset">10dp</dimen>
+    <dimen name="expression_text_size">32sp</dimen>
+    <!-- Reserve space for the largest auto-sized result, even while the text is empty. -->
+    <dimen name="result_display_height">64sp</dimen>
+    <dimen name="calc_button_gap">5dp</dimen>
+    <dimen name="calc_button_text_size">30sp</dimen>
 </resources>
