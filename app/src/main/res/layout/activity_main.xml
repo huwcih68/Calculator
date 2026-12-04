@@ -43,7 +43,7 @@
         android:orientation="horizontal"
         app:layout_constraintGuide_percent="0.36" />
 
-    <TextView
+    <vn.edu.course.calculator.AnimatedNumberDisplay
         android:id="@+id/expressionText"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -53,7 +53,7 @@
         android:gravity="end|bottom"
         android:hint="@string/expression_hint"
         android:maxLines="1"
-        android:fontFamily="sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:textColor="@color/calc_on_surface_variant"
         android:textSize="@dimen/expression_text_size"
         app:layout_constraintBottom_toTopOf="@id/resultText"
@@ -62,20 +62,17 @@
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintVertical_bias="1" />
 
-    <TextView
+    <vn.edu.course.calculator.AnimatedNumberDisplay
         android:id="@+id/resultText"
         android:layout_width="0dp"
         android:layout_height="@dimen/result_display_height"
+        android:textSize="48sp"
         android:layout_marginHorizontal="@dimen/display_margin"
         android:layout_marginBottom="20dp"
         android:ellipsize="start"
         android:gravity="end|center_vertical"
-        android:fontFamily="sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:maxLines="1"
-        android:autoSizeTextType="uniform"
-        android:autoSizeMinTextSize="28sp"
-        android:autoSizeMaxTextSize="48sp"
-        android:autoSizeStepGranularity="2sp"
         android:textColor="@color/calc_primary"
         android:textStyle="bold"
         android:accessibilityLiveRegion="polite"
@@ -83,87 +80,100 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <GridLayout
-        android:id="@+id/keypad"
+    <FrameLayout
+        android:clipChildren="false" android:clipToPadding="false" android:id="@+id/keypadContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/display_margin"
         android:layout_marginEnd="@dimen/display_margin"
         android:layout_marginBottom="12dp"
-        android:columnCount="4"
-        android:rowCount="5"
         app:layout_constraintTop_toTopOf="@id/displayGuideline"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
+        <vn.edu.course.calculator.LiquidOperatorIndicator
+            android:id="@+id/operatorIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:focusable="false" />
+        <vn.edu.course.calculator.CircularKeypad
+            android:id="@+id/keypad"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:splitMotionEvents="true"
+            android:columnCount="4"
+            android:rowCount="5">
 
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/buttonClear" style="@style/Widget.Calculator.Button.Function"
             android:layout_row="0" android:layout_column="0"
             android:layout_columnSpan="2" android:layout_columnWeight="2"
             android:text="@string/key_clear" android:contentDescription="@string/cd_clear" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/buttonDelete" style="@style/Widget.Calculator.Button.Function"
             android:layout_row="0" android:layout_column="2"
             android:text="@string/key_delete" android:contentDescription="@string/cd_delete" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/buttonDivide" style="@style/Widget.Calculator.Button.Operator"
             android:layout_row="0" android:layout_column="3"
             android:text="@string/key_divide" android:contentDescription="@string/cd_divide" />
 
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button7" style="@style/Widget.Calculator.Button"
             android:layout_row="1" android:layout_column="0" android:text="@string/key_7" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button8" style="@style/Widget.Calculator.Button"
             android:layout_row="1" android:layout_column="1" android:text="@string/key_8" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button9" style="@style/Widget.Calculator.Button"
             android:layout_row="1" android:layout_column="2" android:text="@string/key_9" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/buttonMultiply" style="@style/Widget.Calculator.Button.Operator"
             android:layout_row="1" android:layout_column="3"
             android:text="@string/key_multiply" android:contentDescription="@string/cd_multiply" />
 
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button4" style="@style/Widget.Calculator.Button"
             android:layout_row="2" android:layout_column="0" android:text="@string/key_4" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button5" style="@style/Widget.Calculator.Button"
             android:layout_row="2" android:layout_column="1" android:text="@string/key_5" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button6" style="@style/Widget.Calculator.Button"
             android:layout_row="2" android:layout_column="2" android:text="@string/key_6" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/buttonSubtract" style="@style/Widget.Calculator.Button.Operator"
             android:layout_row="2" android:layout_column="3"
             android:text="@string/key_subtract" android:contentDescription="@string/cd_subtract" />
 
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button1" style="@style/Widget.Calculator.Button"
             android:layout_row="3" android:layout_column="0" android:text="@string/key_1" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button2" style="@style/Widget.Calculator.Button"
             android:layout_row="3" android:layout_column="1" android:text="@string/key_2" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button3" style="@style/Widget.Calculator.Button"
             android:layout_row="3" android:layout_column="2" android:text="@string/key_3" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/buttonAdd" style="@style/Widget.Calculator.Button.Operator"
             android:layout_row="3" android:layout_column="3"
             android:text="@string/key_add" android:contentDescription="@string/cd_add" />
 
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/button0" style="@style/Widget.Calculator.Button"
             android:layout_row="4" android:layout_column="0"
             android:layout_columnSpan="2" android:layout_columnWeight="2" android:text="@string/key_0" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/buttonPoint" style="@style/Widget.Calculator.Button"
             android:layout_row="4" android:layout_column="2"
             android:text="@string/key_point" android:contentDescription="@string/cd_point" />
-        <com.google.android.material.button.MaterialButton
+        <vn.edu.course.calculator.CircularCalculatorButton
             android:id="@+id/buttonEquals" style="@style/Widget.Calculator.Button.Equals"
             android:layout_row="4" android:layout_column="3"
             android:text="@string/key_equals" android:contentDescription="@string/cd_equals" />
-    </GridLayout>
+        </vn.edu.course.calculator.CircularKeypad>
+    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

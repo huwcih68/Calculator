@@ -1,7 +1,7 @@
 <resources>
     <style name="Base.Theme.Calculator" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="fontFamily">sans</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="colorPrimary">@color/calc_primary</item>
         <item name="colorOnPrimary">@color/calc_on_primary</item>
         <item name="colorPrimaryContainer">@color/calc_primary_container</item>

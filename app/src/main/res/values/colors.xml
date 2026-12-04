@@ -17,4 +17,5 @@
     <color name="calc_error">#B42332</color>
     <color name="calc_on_error">#FFFFFF</color>
     <color name="history_divider">#E9E7ED</color>
+    <color name="calc_liquid">#D6C5FA</color>
 </resources>

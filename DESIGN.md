@@ -24,9 +24,11 @@ có bộ nhớ hay chế độ khoa học trong codebase hiện tại.
 
 ## Motion và accessibility
 
-Phím có trạng thái nhấn bằng transform nhẹ trong khoảng 90–140 ms. Kết quả dùng
-fade/translate/scale ngắn sau khi bấm `=`; khi hệ thống tắt animation, trạng thái được
-hiển thị ngay. Khay lịch sử dùng transition của bottom sheet và ripple/focus rõ ràng.
+Phím nén 92% và nhả bằng lò xo; cột toán tử có indicator metaball, chữ số cuộn độc lập.
+Sau khi bấm `=`, AnimatorSet phối hợp ripple, expression lift và result bounce trong
+380 ms; khi hệ thống tắt animation, trạng thái được hiển thị ngay. Chi tiết component,
+vòng đời và kiểm thử được ghi trong `MOTION.md`. Khay lịch sử dùng transition của
+bottom sheet và ripple/focus rõ ràng.
 Kết quả có live region và hành động long-press để sao chép. Bàn phím phần cứng hỗ
 trợ chữ số, toán tử, Enter, `=`, Delete và Escape.
 
@@ -37,5 +39,6 @@ trợ chữ số, toán tử, Enter, `=`, Delete và Escape.
 - `MainActivity.java`: keyboard input, theme insets, animation kết quả và màu lỗi.
 - `HistorySheet.java` và `HistorySelectionView.java`: token theme, ripple và motion
   dùng chung.
-- `KeyFeedback.java`: feedback phím nhẹ, hủy an toàn và tôn trọng reduced motion.
+- `KeyFeedback.java`, `LiquidOperatorIndicator.java`, `AnimatedNumberDisplay.java`,
+  `ResultMotion.java`: hiệu ứng tương tác, hủy an toàn và tôn trọng reduced motion.
 

@@ -90,8 +90,12 @@ public class ResultLayoutInstrumentedTest {
                 Rect visible = new Rect();
                 assertTrue(result.getGlobalVisibleRect(visible));
                 assertEquals("Result must be fully visible", resultBounds, visible);
-                assertTrue("Text must fit vertically", result.getLayout().getHeight()
-                        <= result.getHeight() - result.getCompoundPaddingTop() - result.getCompoundPaddingBottom());
+                android.graphics.RectF glyphBounds = new android.graphics.RectF();
+                ((AnimatedNumberDisplay) result).getGlyphBounds(glyphBounds);
+                assertTrue("Canvas text must fit vertically: " + glyphBounds,
+                        glyphBounds.top >= -0.5f && glyphBounds.bottom <= result.getHeight() + 0.5f);
+                assertTrue("Canvas text must fit horizontally: " + glyphBounds,
+                        glyphBounds.left >= -0.5f && glyphBounds.right <= result.getWidth() + 0.5f);
                 assertTrue("Expression must retain space", activity.findViewById(R.id.expressionText).getHeight() > 0);
             });
         } finally {

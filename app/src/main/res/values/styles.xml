@@ -1,7 +1,7 @@
 <resources>
     <style name="Widget.Calculator.Button" parent="Widget.Material3.Button">
-        <item name="android:fontFamily">sans</item>
-        <item name="fontFamily">sans</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">0dp</item>
         <item name="android:layout_columnWeight">1</item>
@@ -20,6 +20,8 @@
         <item name="android:textColor">@color/calc_on_surface</item>
         <item name="cornerRadius">@dimen/calc_key_radius</item>
         <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">2dp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
     </style>
 
     <style name="Widget.Calculator.Button.Function" parent="Widget.Calculator.Button">
@@ -29,7 +31,8 @@
     </style>
 
     <style name="Widget.Calculator.Button.Operator" parent="Widget.Calculator.Button">
-        <item name="backgroundTint">@color/calc_primary_container</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item>
         <item name="android:textColor">@color/calc_on_primary_container</item>
         <item name="android:textStyle">bold</item>
     </style>
@@ -42,8 +45,8 @@
     </style>
 
     <style name="TextAppearance.Calculator.Toolbar" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">sans</item>
-        <item name="fontFamily">sans</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textColor">@color/calc_on_surface</item>
         <item name="android:textStyle">bold</item>
     </style>

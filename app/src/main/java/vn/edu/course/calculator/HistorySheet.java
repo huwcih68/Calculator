@@ -86,7 +86,7 @@ public final class HistorySheet extends BottomSheetDialog {
     HistorySheet(Activity host, HistoryStore store,
                  Consumer<HistoryStore.Entry> onEntrySelected) {
         super(host);
-        typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL);
+        typeface = androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.be_vietnam_pro);
         this.store = store;
         this.onEntrySelected = onEntrySelected;
         surface = MaterialColors.getColor(getContext(),

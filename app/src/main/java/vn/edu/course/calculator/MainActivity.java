@@ -7,7 +7,10 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.view.KeyEvent;
-import android.view.animation.DecelerateInterpolator;
+import android.database.ContentObserver;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -33,6 +36,17 @@ public class MainActivity extends AppCompatActivity {
 
     private HistorySheet historySheet;
     private KeyFeedback keyFeedback;
+    private ResultMotion resultMotion;
+    private boolean observingMotion;
+    private final ContentObserver motionObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override public void onChange(boolean selfChange) {
+            if (binding != null && !MotionSettings.enabled(MainActivity.this)) {
+                keyFeedback.finishAnimations();
+                binding.operatorIndicator.stop();
+                render();
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,7 +56,10 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         setSupportActionBar(binding.toolbar);
-        keyFeedback = new KeyFeedback(binding.getRoot());
+        keyFeedback = new KeyFeedback(binding.getRoot(), binding.operatorIndicator::invalidate);
+        binding.operatorIndicator.bind(binding.buttonDivide, binding.buttonMultiply,
+                binding.buttonSubtract, binding.buttonAdd);
+        resultMotion = new ResultMotion(binding.expressionText, binding.resultText, binding.buttonEquals);
         boolean darkTheme = (getResources().getConfiguration().uiMode
                 & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
@@ -155,7 +172,7 @@ public class MainActivity extends AppCompatActivity {
         errorResId = 0;
         result = "";
         expression += key;
-        render();
+        render(false, true, false);
     }
 
     private void calculate() {
@@ -244,7 +261,7 @@ public class MainActivity extends AppCompatActivity {
         result = "";
         errorResId = 0;
         evaluated = false;
-        render();
+        render(false, true, false);
     }
 
     private void clear() {
@@ -252,7 +269,7 @@ public class MainActivity extends AppCompatActivity {
         result = "";
         errorResId = 0;
         evaluated = false;
-        render();
+        render(false, true, true);
     }
     private void showHistory() {
         if (isFinishing() || isDestroyed()) return;
@@ -275,8 +292,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        getContentResolver().registerContentObserver(Settings.Global.getUriFor(
+                Settings.Global.ANIMATOR_DURATION_SCALE), false, motionObserver);
+        observingMotion = true;
+    }
+
+    @Override
     protected void onStop() {
+        if (observingMotion) {
+            getContentResolver().unregisterContentObserver(motionObserver);
+            observingMotion = false;
+        }
         keyFeedback.stop();
+        binding.operatorIndicator.stop();
         render();
         super.onStop();
     }
@@ -284,6 +314,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         keyFeedback.dispose();
+        resultMotion.dispose();
+        binding.operatorIndicator.stop();
         binding.buttonHistory.animate().cancel();
         binding.expressionText.animate().cancel();
         binding.resultText.animate().cancel();
@@ -296,60 +328,26 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void render(boolean animateResult) {
-        // Dừng hiệu ứng cũ nếu người dùng bấm phím nhanh.
-        binding.expressionText.animate().cancel();
-        binding.resultText.animate().cancel();
-        binding.resultText.setTranslationY(0f);
-        binding.resultText.setScaleX(1f);
-        binding.resultText.setScaleY(1f);
+        render(animateResult, animateResult, false);
+    }
 
-        binding.expressionText.setText(expression);
-        binding.resultText.setText(errorResId == 0
-                ? result : getString(errorResId));
+    private void render(boolean reveal, boolean animate, boolean clear) {
         binding.resultText.setTextColor(getColor(errorResId == 0
                 ? R.color.calc_primary : R.color.calc_error));
+        String output = errorResId != 0 ? getString(errorResId)
+                : expression.isEmpty() && result.isEmpty() ? "0" : result;
+        resultMotion.render(expression, output, evaluated, errorResId != 0, reveal, animate, clear);
         binding.resultText.setLongClickable(evaluated && errorResId == 0 && !result.isEmpty());
-
-        float expressionScale = evaluated ? 0.85f : 1f;
-        float expressionAlpha = evaluated ? 0.6f : 1f;
-
-        if (animateResult && evaluated && keyFeedback.motionEnabled()) {
-            // Bắt đầu từ trạng thái phép tính đang được nhập.
-            binding.expressionText.setScaleX(1f);
-            binding.expressionText.setScaleY(1f);
-            binding.expressionText.setAlpha(1f);
-
-            // Phép tính thu nhỏ và mờ nhẹ.
-            binding.expressionText.animate()
-                    .scaleX(expressionScale)
-                    .scaleY(expressionScale)
-                    .alpha(expressionAlpha)
-                    .setDuration(getResources().getInteger(R.integer.motion_expression_settle_ms))
-                    .setInterpolator(new DecelerateInterpolator())
-                    .start();
-
-            // Kết quả hiện rõ dần.
-            binding.resultText.setAlpha(0f);
-            binding.resultText.setScaleX(0.96f);
-            binding.resultText.setScaleY(0.96f);
-            binding.resultText.setTranslationY(getResources().getDimension(R.dimen.motion_result_offset));
-            binding.resultText.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setDuration(getResources().getInteger(R.integer.motion_result_reveal_ms))
-                    .setInterpolator(new DecelerateInterpolator())
-                    .start();
-        } else {
-            // Nhập/xóa thì khôi phục; xoay màn hình giữ đúng trạng thái.
-            binding.expressionText.setScaleX(expressionScale);
-            binding.expressionText.setScaleY(expressionScale);
-            binding.expressionText.setAlpha(expressionAlpha);
-            binding.resultText.setAlpha(1f);
-            binding.resultText.setScaleX(1f);
-            binding.resultText.setScaleY(1f);
+        int selected = -1;
+        for (int i = expression.length() - 1; i >= 0; i--) {
+            char c = expression.charAt(i);
+            if (c == '\u00f7') selected = 0;
+            else if (c == '\u00d7') selected = 1;
+            else if (c == '\u2212') selected = 2;
+            else if (c == '+') selected = 3;
+            if (selected != -1) break;
         }
+        binding.operatorIndicator.select(selected, animate);
     }
 
     @Override
