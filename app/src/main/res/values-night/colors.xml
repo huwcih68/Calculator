@@ -1,18 +1,28 @@
 <resources>
-    <!-- Night palette keeps the display calm and gives key families enough contrast. -->
-    <color name="calc_background">#121116</color>
-    <color name="calc_surface">#19181F</color>
-    <color name="calc_surface_variant">#24222B</color>
-    <color name="calc_on_surface">#F3F0F8</color>
-    <color name="calc_on_surface_variant">#B7B1C2</color>
-    <color name="calc_primary">#C5A9FF</color>
-    <color name="calc_on_primary">#28154D</color>
-    <color name="calc_primary_container">#382A4E</color>
-    <color name="calc_on_primary_container">#E7DBFF</color>
-    <color name="calc_function_background">#302D37</color>
-    <color name="calc_function_text">#E0DAE9</color>
-    <color name="calc_error">#FFB4AB</color>
-    <color name="calc_on_error">#690005</color>
-    <color name="history_divider">#34313C</color>
-    <color name="calc_liquid">#584274</color>
+    <color name="calc_background">#0A1631</color>
+    <color name="calc_surface">#182842</color>
+    <color name="calc_surface_variant">#263C5C</color>
+    <color name="calc_on_surface">#F5FAFF</color>
+    <color name="calc_on_surface_variant">#BED4EF</color>
+    <color name="calc_primary">#94DDFF</color>
+    <color name="calc_on_primary">#061D40</color>
+    <color name="calc_primary_container">#134782</color>
+    <color name="calc_on_primary_container">#F2FCFF</color>
+    <color name="calc_function_background">#57304C7D</color>
+    <color name="calc_function_text">#EDF8FF</color>
+    <color name="calc_error">#FFACB9</color>
+    <color name="calc_on_error">#510921</color>
+    <color name="history_divider">#2EDEEEFF</color>
+    <color name="calc_liquid">#FF0083DB</color>
+    <color name="glass_number">#3B233B63</color>
+    <color name="glass_operator">#8F006ACE</color>
+    <color name="glass_selection">#E0BEF0FF</color>
+    <color name="glass_shadow">#B0000925</color>
+    <color name="glass_equals">#E547DAFF</color>
+    <color name="glass_rim">#7DDAF5FF</color>
+    <color name="glass_glint">#30D6F6FF</color>
+    <color name="glass_shade">#28031439</color>
+    <color name="glass_sheet">#B60E1E39</color>
+    <color name="glass_action">#382E5E95</color>
+    <color name="glass_destructive">#4C962A4C</color>
 </resources>

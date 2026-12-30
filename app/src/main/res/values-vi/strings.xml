@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Máy tính</string>
-    <string name="expression_hint">Nhập biểu thức</string>
     <string name="error_invalid">Biểu thức không hợp lệ</string>
     <string name="error_divide_zero">Không thể chia cho 0</string>
     <string name="copy_result">Sao chép kết quả</string>

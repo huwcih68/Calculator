@@ -7,6 +7,7 @@ import android.animation.ValueAnimator;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.PathInterpolator;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
@@ -42,14 +43,26 @@ final class ResultMotion {
                 boolean reveal, boolean animate, boolean clear) {
         stop();
         boolean moving = animate && MotionSettings.enabled(result.getContext());
+        // Give the current input the whole readout until there is a result to show.
+        boolean editing = output.isEmpty();
+        ConstraintLayout.LayoutParams layout = (ConstraintLayout.LayoutParams) expression.getLayoutParams();
+        if (editing != (layout.bottomToBottom == result.getId())) {
+            layout.bottomToTop = editing ? ConstraintLayout.LayoutParams.UNSET : result.getId();
+            layout.bottomToBottom = editing ? result.getId() : ConstraintLayout.LayoutParams.UNSET;
+            expression.setLayoutParams(layout);
+        }
+        expression.setDisplaySize(editing ? R.dimen.display_large : R.dimen.expression_text_size);
+        expression.setTextColor(expression.getContext().getColor(editing
+                ? R.color.calc_on_surface : R.color.calc_on_surface_variant));
+        result.setVisibility(editing ? View.INVISIBLE : View.VISIBLE);
         expression.showText(input, moving && !reveal, false);
         ValueAnimator digits = result.prepareText(output, moving && !error, clear);
         expression.setPivotX(expression.getWidth());
         result.setPivotX(result.getWidth()); result.setPivotY(result.getHeight() * 0.5f);
         if (!moving || !reveal) {
-            expression.setAlpha(evaluated ? 0.6f : 1f);
+            expression.setAlpha(evaluated ? 0.9f : 1f);
             expression.setScaleX(evaluated ? 0.9f : 1f); expression.setScaleY(evaluated ? 0.9f : 1f);
-            expression.setTranslationY(evaluated ? -10f * density : 0f);
+            expression.setTranslationY(0f);
             if (digits != null) digits.start();
             return;
         }
@@ -60,8 +73,9 @@ final class ResultMotion {
         } else {
             energy.play(equals);
             if (digits != null) { digits.setStartDelay(70); digits.setDuration(250); tracks.add(digits); }
-            addLift(tracks, View.TRANSLATION_Y, -10f * density);
-            addLift(tracks, View.ALPHA, 0.6f);
+            expression.setTranslationY(Math.min(result.getHeight() * .35f, 28f * density));
+            addLift(tracks, View.TRANSLATION_Y, 0f);
+            addLift(tracks, View.ALPHA, 0.9f);
             addLift(tracks, View.SCALE_X, 0.9f); addLift(tracks, View.SCALE_Y, 0.9f);
             result.postDelayed(startBounce, 260);
             result.postDelayed(finishBounce, 420);

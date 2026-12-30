@@ -2,22 +2,16 @@ package vn.edu.course.calculator;
 
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
-import android.widget.Button;
 
-import androidx.core.graphics.ColorUtils;
 import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
-
-import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,18 +20,16 @@ import java.util.List;
 final class KeyFeedback {
     private final ViewGroup root;
     private final List<Key> keys = new ArrayList<>();
-    private final Runnable visualChanged;
     private boolean disposed;
 
-    KeyFeedback(ViewGroup root, Runnable visualChanged) {
+    KeyFeedback(ViewGroup root) {
         this.root = root;
-        this.visualChanged = visualChanged;
     }
 
     boolean motionEnabled() { return !disposed && MotionSettings.enabled(root.getContext()); }
 
     @SuppressLint("ClickableViewAccessibility")
-    void bind(Button button, Runnable action) {
+    void bind(CircularCalculatorButton button, Runnable action) {
         Key key = new Key(button);
         keys.add(key);
         button.setStateListAnimator(null);
@@ -114,26 +106,18 @@ final class KeyFeedback {
     }
 
     private final class Key {
-        final Button button;
+        final CircularCalculatorButton button;
         final FloatValueHolder scale = new FloatValueHolder(1f);
         final SpringAnimation spring = new SpringAnimation(scale);
-        final ColorStateList originalTint, pressedTint;
-        final float elevation;
         ValueAnimator compression;
         ValueAnimator illumination;
         final boolean equalsKey;
         int pointer = -1;
         boolean touchClick;
 
-        Key(Button button) {
+        Key(CircularCalculatorButton button) {
             this.button = button;
             equalsKey = button.getId() == R.id.buttonEquals;
-            elevation = button.getElevation();
-            originalTint = ((MaterialButton) button).getBackgroundTintList();
-            int color = originalTint == null ? Color.TRANSPARENT : originalTint.getDefaultColor();
-            // Transparent operator wells are drawn by the indicator, keep their glyph layer transparent.
-            pressedTint = ColorStateList.valueOf(Color.alpha(color) == 0 ? Color.TRANSPARENT
-                    : ColorUtils.blendARGB(color, Color.WHITE, 0.10f));
             spring.setSpring(new SpringForce(1f).setStiffness(500f).setDampingRatio(0.65f));
             spring.setMinValue(0.88f).setMaxValue(equalsKey ? 1.065f : 1.045f);
             spring.setMinimumVisibleChange(0.0005f);
@@ -149,15 +133,13 @@ final class KeyFeedback {
             scale.setValue(value);
             button.setScaleX(value);
             button.setScaleY(value);
-            button.setElevation(elevation * Math.max(0.15f, Math.min(1f, (value - 0.90f) / 0.10f)));
-            visualChanged.run();
+            button.setPressure(Math.min(1f, Math.max(0f, (1f - value) * 12.5f)));
         }
 
         void press() {
             cancelAnimations();
             if (!motionEnabled()) { restoreVisuals(); return; }
-            ((MaterialButton) button).setBackgroundTintList(pressedTint);
-            if (equalsKey) ((CircularCalculatorButton) button).setEnergy(1f);
+            if (equalsKey) button.setEnergy(1f);
             compression = ValueAnimator.ofFloat(button.getScaleX(), equalsKey ? 0.90f : 0.92f);
             compression.setDuration(equalsKey ? 85 : 75);
             compression.setInterpolator(new DecelerateInterpolator());
@@ -167,8 +149,7 @@ final class KeyFeedback {
 
         void release(boolean completed) {
             cancelAnimations();
-            ((MaterialButton) button).setBackgroundTintList(originalTint);
-            if (equalsKey) ((CircularCalculatorButton) button).setEnergy(0f);
+            if (equalsKey) button.setEnergy(0f);
             if (!motionEnabled()) { restoreVisuals(); return; }
             // Preserve the current scale when rapid taps reverse the spring; native clicks commit immediately.
             float start = button.getScaleX();
@@ -181,9 +162,7 @@ final class KeyFeedback {
                 illumination.setDuration(180);
                 illumination.addUpdateListener(a -> {
                     float t = (float) a.getAnimatedValue();
-                    ((CircularCalculatorButton) button).setEnergy(t);
-                    ((MaterialButton) button).setBackgroundTintList(ColorStateList.valueOf(
-                            ColorUtils.blendARGB(originalTint.getDefaultColor(), Color.WHITE, 0.16f * t)));
+                    button.setEnergy(t);
                 });
                 illumination.start();
             }
@@ -221,11 +200,9 @@ final class KeyFeedback {
             cancelAnimations();
             button.setScaleX(1f);
             button.setScaleY(1f);
-            button.setElevation(elevation);
+            button.setPressure(0f);
             scale.setValue(1f);
-            if (equalsKey) ((CircularCalculatorButton) button).setEnergy(0f);
-            ((MaterialButton) button).setBackgroundTintList(originalTint);
-            visualChanged.run();
+            if (equalsKey) button.setEnergy(0f);
         }
     }
 }

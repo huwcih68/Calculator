@@ -44,6 +44,13 @@ public final class AnimatedNumberDisplay extends AppCompatTextView {
         rebuild();
     }
 
+    void setDisplaySize(int dimension) {
+        float size = getResources().getDimension(dimension);
+        if (maxSize == size) return;
+        maxSize = size;
+        rebuild();
+    }
+
     /** Returns an unstarted animator so the reveal coordinator can own the entire timeline. */
     ValueAnimator prepareText(String value, boolean animate, boolean clear) {
         if (value.equals(displayed) && !clear) return null;
@@ -157,7 +164,6 @@ public final class AnimatedNumberDisplay extends AppCompatTextView {
 
     @Override protected void onDraw(Canvas canvas) {
         if (displayed.isEmpty() && previous.isEmpty()) {
-            super.onDraw(canvas); // Preserve the localized expression hint.
             return;
         }
         int save = canvas.save();

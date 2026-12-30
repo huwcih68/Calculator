@@ -10,8 +10,6 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
-import android.graphics.Color;
-import androidx.core.graphics.ColorUtils;
 
 import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
@@ -19,7 +17,6 @@ import androidx.dynamicanimation.animation.SpringForce;
 
 /** Drawn under transparent operator buttons. Two unequal metaballs join with tangent Bezier handles. */
 public final class LiquidOperatorIndicator extends View {
-    private final Paint wellPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint liquidPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path bridge = new Path();
     private final RectF[] wells = {new RectF(), new RectF(), new RectF(), new RectF()};
@@ -32,15 +29,10 @@ public final class LiquidOperatorIndicator extends View {
     private float merge = 1f;
     private boolean hasGeometry;
     private boolean cancelling;
-    private final float corner;
-    private final int wellColor;
 
     public LiquidOperatorIndicator(Context context, AttributeSet attrs) {
         super(context, attrs);
         setClickable(false);
-        wellColor = context.getColor(R.color.calc_primary_container);
-        corner = getResources().getDimension(R.dimen.calc_key_radius);
-        wellPaint.setColor(wellColor);
         liquidPaint.setColor(context.getColor(R.color.calc_liquid));
         settle.setSpring(new SpringForce(1f).setStiffness(500f).setDampingRatio(0.65f));
         settle.setMinimumVisibleChange(0.001f);
@@ -64,7 +56,7 @@ public final class LiquidOperatorIndicator extends View {
             wells[i].set(key.getLeft(), key.getTop(), key.getRight(), key.getBottom());
         }
         centerX = wells[0].centerX();
-        radius = Math.min(wells[0].width(), wells[0].height()) * 0.38f;
+        radius = Math.min(wells[0].width(), wells[0].height()) * 0.48f;
         hasGeometry = true;
         snap();
     }
@@ -73,6 +65,9 @@ public final class LiquidOperatorIndicator extends View {
         if (index == selected) return;
         int old = selected;
         selected = index;
+        if (keys != null) {
+            for (int i = 0; i < keys.length; i++) keys[i].setSelected(i == selected);
+        }
         cancelTravel();
         settle.cancel();
         squash.setValue(1f);
@@ -138,13 +133,6 @@ public final class LiquidOperatorIndicator extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         if (!hasGeometry || keys == null) return;
-        for (int i = 0; i < wells.length; i++) {
-            int save = canvas.save();
-            canvas.scale(keys[i].getScaleX(), keys[i].getScaleY(), wells[i].centerX(), wells[i].centerY());
-            wellPaint.setColor(keys[i].isPressed() ? ColorUtils.blendARGB(wellColor, Color.WHITE, 0.1f) : wellColor);
-            canvas.drawRoundRect(wells[i], wells[i].height() / 2f, wells[i].height() / 2f, wellPaint);
-            canvas.restoreToCount(save);
-        }
         if (selected < 0) return;
         int save = canvas.save();
         canvas.clipRect(wells[0].left, wells[0].top, wells[3].right, wells[3].bottom);

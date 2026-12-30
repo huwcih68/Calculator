@@ -56,7 +56,7 @@ public final class HistorySheet extends BottomSheetDialog {
     private final List<Object> rows = new ArrayList<>();
     private List<HistoryStore.Entry> entries = new ArrayList<>();
     private final RowsAdapter adapter = new RowsAdapter();
-    private final int surface;
+    private final FrostedSheetDrawable backdrop;
     private final int textColor;
     private final int secondaryText;
     private Button topDone;
@@ -89,8 +89,7 @@ public final class HistorySheet extends BottomSheetDialog {
         typeface = androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.be_vietnam_pro);
         this.store = store;
         this.onEntrySelected = onEntrySelected;
-        surface = MaterialColors.getColor(getContext(),
-                com.google.android.material.R.attr.colorSurface, Color.DKGRAY);
+        backdrop = new FrostedSheetDrawable(host.getWindow().getDecorView());
         textColor = MaterialColors.getColor(getContext(),
                 com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
         secondaryText = MaterialColors.getColor(getContext(),
@@ -102,7 +101,7 @@ public final class HistorySheet extends BottomSheetDialog {
                 androidx.appcompat.R.attr.colorError, Color.RED);
 
         LinearLayout root = column();
-        root.setBackground(roundedTop(surface));
+        root.setBackground(backdrop);
         root.setPadding(0, dp(8), 0, 0);
 
         BottomSheetDragHandleView handle = new BottomSheetDragHandleView(getContext());
@@ -111,8 +110,9 @@ public final class HistorySheet extends BottomSheetDialog {
 
         LinearLayout header = new LinearLayout(getContext());
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(16), 0, dp(16), 0);
-        TextView title = text(getContext().getString(R.string.menu_history), 20, textColor);
+        header.setPadding(dp(22), 0, dp(16), dp(6));
+        TextView title = text(getContext().getString(R.string.menu_history), 23, textColor);
+        title.setLetterSpacing(-0.035f);
         title.setTypeface(title.getTypeface(), Typeface.BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, WRAP, 1f));
         topDone = button(getContext().getString(R.string.history_done), primary);
@@ -157,7 +157,10 @@ public final class HistorySheet extends BottomSheetDialog {
         list.setEmptyView(emptyText);
 
         pinnedDateContainer = new FrameLayout(getContext());
-        pinnedDateContainer.setBackgroundColor(surface);
+        GradientDrawable dateBackground = new GradientDrawable();
+        dateBackground.setColor(getContext().getColor(R.color.calc_surface));
+        dateBackground.setCornerRadius(dp(16));
+        pinnedDateContainer.setBackground(dateBackground);
         // Swallows taps on the heading so covered rows cannot be selected accidentally.
         pinnedDateContainer.setClickable(true);
         pinnedDateContainer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -173,11 +176,9 @@ public final class HistorySheet extends BottomSheetDialog {
         footer = new LinearLayout(getContext());
         footer.setId(R.id.history_footer);
         footer.setGravity(Gravity.CENTER_VERTICAL);
-        footer.setBackgroundColor(MaterialColors.getColor(host,
-                com.google.android.material.R.attr.colorSurfaceVariant, surface));
-        footer.setPadding(dp(16), 0, dp(16), dp(8));
+        footer.setPadding(dp(16), dp(8), dp(16), dp(8));
         leftAction = button(getContext().getString(R.string.history_select), primary);
-        leftAction.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        leftAction.setGravity(Gravity.CENTER);
         leftAction.setOnClickListener(v -> {
             selecting = !selecting;
             selected.clear();
@@ -193,10 +194,14 @@ public final class HistorySheet extends BottomSheetDialog {
             updateControls();
         });
         rightAction = button(getContext().getString(R.string.history_delete_all), error);
-        rightAction.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        rightAction.setGravity(Gravity.CENTER);
+        rightAction.setBackground(new GlassDrawable(getContext(),
+                getContext().getColor(R.color.glass_destructive)));
         rightAction.setOnClickListener(v -> deleteHistory());
-        footer.addView(leftAction, new LinearLayout.LayoutParams(0, WRAP, 1f));
-        footer.addView(rightAction, new LinearLayout.LayoutParams(0, WRAP, 1f));
+        LinearLayout.LayoutParams leftParams = new LinearLayout.LayoutParams(0, WRAP, 1f);
+        leftParams.setMarginEnd(dp(10));
+        footer.addView(leftAction, leftParams);
+        footer.addView(rightAction, new LinearLayout.LayoutParams(0, WRAP, 1.3f));
         root.addView(footer, new LinearLayout.LayoutParams(MATCH, WRAP));
         footer.addOnLayoutChangeListener((v, left, top, right, bottom,
                 oldLeft, oldTop, oldRight, oldBottom) -> {
@@ -210,13 +215,16 @@ public final class HistorySheet extends BottomSheetDialog {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             statusBarInset = bars.top;
             v.setPadding(bars.left, dp(8), bars.right, 0);
-            footer.setPadding(dp(16), 0, dp(16), dp(8) + bars.bottom);
+            footer.setPadding(dp(16), dp(8), dp(16), dp(8) + bars.bottom);
             FrameLayout sheet = findViewById(com.google.android.material.R.id.design_bottom_sheet);
             if (sheet != null) updateVisibleContent(sheet, root);
             return insets;
         });
         setContentView(root, new ViewGroup.LayoutParams(MATCH, MATCH));
-        if (getWindow() != null) getWindow().setWindowAnimations(0);
+        if (getWindow() != null) {
+            getWindow().setWindowAnimations(0);
+            getWindow().setDimAmount(.28f);
+        }
         setDismissWithAnimation(true);
         setTitle(R.string.menu_history);
         getBehavior().setDraggable(true);
@@ -341,8 +349,10 @@ public final class HistorySheet extends BottomSheetDialog {
         holder.check.setChecked(checked, animate);
         int selection = MaterialColors.getColor(getContext(),
                 androidx.appcompat.R.attr.colorPrimary, Color.MAGENTA);
-        row.setBackgroundColor(checked ? (selection & 0x00FFFFFF) | 0x1A000000
-                : Color.TRANSPARENT);
+        GradientDrawable highlight = new GradientDrawable();
+        highlight.setCornerRadius(dp(18));
+        highlight.setColor(checked ? (selection & 0x00FFFFFF) | 0x24000000 : Color.TRANSPARENT);
+        row.setBackground(highlight);
         int description = !selecting ? R.string.history_entry_description
                 : checked ? R.string.history_entry_selected_description
                 : R.string.history_entry_unselected_description;
@@ -398,6 +408,7 @@ public final class HistorySheet extends BottomSheetDialog {
         int[] location = new int[2];
         sheet.getLocationOnScreen(location);
         int contentTop = location[1] + sheet.getPaddingTop();
+        backdrop.setOffset(contentTop);
         int topPadding = dp(8) + Math.max(0, statusBarInset - contentTop);
         content.setPadding(content.getPaddingLeft(), topPadding, content.getPaddingRight(), 0);
         int viewport = windowHeight > 0 ? windowHeight : parent.getHeight();
@@ -505,12 +516,14 @@ public final class HistorySheet extends BottomSheetDialog {
             if (convertView == null) {
                 LinearLayout row = new LinearLayout(getContext());
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(dp(8), dp(12), dp(8), dp(12));
+                row.setPadding(dp(12), dp(10), dp(12), dp(10));
                 HistorySelectionView check = new HistorySelectionView(getContext());
                 row.addView(check, new LinearLayout.LayoutParams(0, dp(48)));
                 LinearLayout details = column();
                 TextView expression = text("", 16, secondaryText);
-                TextView result = text("", 24, textColor);
+                TextView result = text("", 27, textColor);
+                expression.setGravity(Gravity.END);
+                result.setGravity(Gravity.END);
                 details.addView(expression);
                 details.addView(result);
                 row.addView(details, new LinearLayout.LayoutParams(0, WRAP, 1f));
@@ -535,8 +548,9 @@ public final class HistorySheet extends BottomSheetDialog {
     }
 
     private TextView dateLabel() {
-        TextView label = text("", 15, secondaryText);
-        label.setPadding(dp(4), dp(12), dp(4), dp(8));
+        TextView label = text("", 14, secondaryText);
+        label.setTypeface(typeface, Typeface.BOLD);
+        label.setPadding(dp(12), dp(7), dp(12), dp(7));
         ViewCompat.setAccessibilityHeading(label, true);
         return label;
     }
@@ -606,26 +620,18 @@ public final class HistorySheet extends BottomSheetDialog {
         Button button = new Button(getContext());
         button.setTypeface(typeface);
         button.setText(label);
-        button.setTextSize(16);
+        button.setTextSize(15);
         button.setTextColor(color);
         button.setAllCaps(false);
-        int rippleColor = (color & 0x00FFFFFF) | 0x26000000;
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(rippleColor),
-                new ColorDrawable(Color.TRANSPARENT), null));
+        button.setStateListAnimator(null);
+        button.setElevation(0f);
+        button.setBackground(new GlassDrawable(getContext(), getContext().getColor(R.color.glass_action)));
         button.setMinWidth(0);
         button.setMinimumWidth(0);
         button.setMinHeight(dp(48));
         button.setMinimumHeight(dp(48));
-        button.setPadding(dp(4), 0, dp(4), 0);
+        button.setPadding(dp(14), 0, dp(14), 0);
         return button;
-    }
-
-    private GradientDrawable roundedTop(int color) {
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(color);
-        float radius = getContext().getResources().getDimension(R.dimen.calc_sheet_radius);
-        background.setCornerRadii(new float[]{radius, radius, radius, radius, 0, 0, 0, 0});
-        return background;
     }
 
     private int dp(int value) {

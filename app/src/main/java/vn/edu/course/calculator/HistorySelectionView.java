@@ -42,7 +42,7 @@ final class HistorySelectionView extends View {
         tickPaint.setStrokeWidth(dp(2));
         tickPaint.setStrokeCap(Paint.Cap.ROUND);
         tickPaint.setStrokeJoin(Paint.Join.ROUND);
-        tickPaint.setColor(Color.WHITE);
+        tickPaint.setColor(context.getColor(R.color.calc_on_primary));
         Path tick = new Path();
         tick.moveTo(dp(-4.5f), 0);
         tick.lineTo(dp(-1.5f), dp(3));

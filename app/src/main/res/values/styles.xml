@@ -16,38 +16,38 @@
         <item name="android:paddingRight">0dp</item>
         <item name="android:textSize">@dimen/calc_button_text_size</item>
         <item name="android:textStyle">normal</item>
-        <item name="backgroundTint">@color/calc_surface</item>
+        <item name="backgroundTint">@color/glass_number</item>
         <item name="android:textColor">@color/calc_on_surface</item>
         <item name="cornerRadius">@dimen/calc_key_radius</item>
         <item name="android:stateListAnimator">@null</item>
-        <item name="android:elevation">2dp</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:elevation">0dp</item>
         <item name="android:fontFeatureSettings">tnum</item>
     </style>
 
     <style name="Widget.Calculator.Button.Function" parent="Widget.Calculator.Button">
         <item name="backgroundTint">@color/calc_function_background</item>
         <item name="android:textColor">@color/calc_function_text</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.Calculator.Button.Operator" parent="Widget.Calculator.Button">
-        <item name="backgroundTint">@android:color/transparent</item>
-        <item name="android:elevation">0dp</item>
-        <item name="android:textColor">@color/calc_on_primary_container</item>
-        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@color/glass_operator</item>
+        <item name="android:textSize">38sp</item>
+        <item name="android:textColor">@color/glass_operator_text</item>
     </style>
 
     <style name="Widget.Calculator.Button.Equals" parent="Widget.Calculator.Button">
-        <item name="backgroundTint">@color/calc_primary</item>
+        <item name="backgroundTint">@color/glass_equals</item>
+        <item name="android:textSize">38sp</item>
         <item name="android:textColor">@color/calc_on_primary</item>
-        <item name="android:textStyle">bold</item>
         <item name="cornerRadius">@dimen/calc_key_radius</item>
     </style>
 
     <style name="TextAppearance.Calculator.Toolbar" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:textColor">@color/calc_on_surface</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">23sp</item>
+        <item name="android:letterSpacing">-0.035</item>
     </style>
 </resources>

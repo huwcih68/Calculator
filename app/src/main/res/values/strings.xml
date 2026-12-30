@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Calculator</string>
-    <string name="expression_hint">Enter an expression</string>
     <string name="error_invalid">Invalid expression</string>
     <string name="error_divide_zero">Cannot divide by zero</string>
     <string name="copy_result">Copy result</string>

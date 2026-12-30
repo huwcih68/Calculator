@@ -13,3 +13,34 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Android Studio
+.idea/
+*.iml
+
+# Gradle
+.gradle/
+**/build/
+
+# Local configuration
+local.properties
+
+# Generated files
+*.apk
+*.aab
+*.log
+captures/
+.externalNativeBuild/
+.cxx/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Private files
+*.jks
+*.keystore
+key.properties
+
+# Project extras
+/docs/
+/Calculator Robin.png

@@ -1,0 +1,22 @@
+uniform shader backdrop;
+uniform float2 halfSize;
+uniform float pressure;
+
+// A stadium is a line segment swept by a circle. Work in the local
+// coordinates of the nearest point on that segment, including on wide keys.
+half4 main(float2 p) {
+    float2 q = p - halfSize;
+    float r = halfSize.y;
+    q.x -= clamp(q.x, r - halfSize.x, halfSize.x - r);
+    float d = length(q) / r;
+    float bevel = smoothstep(0.65, 1.0, d);
+    float2 bend = q * (0.085 + bevel * (0.68 + 0.18 * pressure));
+    float2 samplePoint = p - bend;
+    half4 color = backdrop.eval(samplePoint);
+    color.r = backdrop.eval(samplePoint - bend * 0.045).r;
+    color.b = backdrop.eval(samplePoint + bend * 0.045).b;
+    float incident = dot(q / r, float2(-0.54, -0.84));
+    float caustic = smoothstep(0.78, 0.99, d) * pow(abs(incident), 4.0);
+    color.rgb = color.rgb * (1.0 - 0.27 * bevel) + 0.46 * caustic;
+    return color;
+}

@@ -5,7 +5,8 @@ import android.content.ClipboardManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
 import android.view.KeyEvent;
 import android.database.ContentObserver;
 import android.os.Handler;
@@ -13,6 +14,7 @@ import android.os.Looper;
 import android.provider.Settings;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -56,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         setSupportActionBar(binding.toolbar);
-        keyFeedback = new KeyFeedback(binding.getRoot(), binding.operatorIndicator::invalidate);
+        keyFeedback = new KeyFeedback(binding.getRoot());
         binding.operatorIndicator.bind(binding.buttonDivide, binding.buttonMultiply,
                 binding.buttonSubtract, binding.buttonAdd);
         resultMotion = new ResultMotion(binding.expressionText, binding.resultText, binding.buttonEquals);
@@ -69,7 +71,7 @@ public class MainActivity extends AppCompatActivity {
         insetsController.setAppearanceLightNavigationBars(!darkTheme);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
@@ -107,11 +109,17 @@ public class MainActivity extends AppCompatActivity {
                     v.setPivotY(bottomAligned ? v.getHeight() : 0f);
                 });
 
-        bindKeys();
+        BitmapDrawable background = (BitmapDrawable) AppCompatResources.getDrawable(this, R.drawable.glass_wallpaper);
+        binding.getRoot().setBackground(background);
+        Bitmap wallpaper = background.getBitmap();
+        GlassDrawable history = new GlassDrawable(this, getColor(R.color.glass_action));
+        binding.buttonHistory.setBackground(history);
+        history.bind(binding.buttonHistory, binding.getRoot(), wallpaper);
+        bindKeys(wallpaper);
         render();
     }
 
-    private void bindKeys() {
+    private void bindKeys(Bitmap wallpaper) {
         binding.buttonHistory.setOnClickListener(v -> {
             if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
                 v.animate()
@@ -125,9 +133,10 @@ public class MainActivity extends AppCompatActivity {
         // Các phím số và phép toán cùng có hành vi nối ký tự.
         for (int i = 0; i < binding.keypad.getChildCount(); i++) {
             View child = binding.keypad.getChildAt(i);
-            if (child instanceof Button) {
-                Button key = (Button) child;
-                    keyFeedback.bind(key, () -> {
+            if (child instanceof CircularCalculatorButton) {
+                CircularCalculatorButton key = (CircularCalculatorButton) child;
+                key.bindGlass(binding.getRoot(), wallpaper);
+                keyFeedback.bind(key, () -> {
                     int id = key.getId();
                     if (id == R.id.buttonClear) clear();
                     else if (id == R.id.buttonDelete) deleteLast();
@@ -333,7 +342,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void render(boolean reveal, boolean animate, boolean clear) {
         binding.resultText.setTextColor(getColor(errorResId == 0
-                ? R.color.calc_primary : R.color.calc_error));
+                ? R.color.calc_on_surface : R.color.calc_error));
         String output = errorResId != 0 ? getString(errorResId)
                 : expression.isEmpty() && result.isEmpty() ? "0" : result;
         resultMotion.render(expression, output, evaluated, errorResId != 0, reveal, animate, clear);
